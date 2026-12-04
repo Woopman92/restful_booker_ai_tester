@@ -2,6 +2,7 @@
 
 from typing import Any
 
+import allure
 from requests import Response
 
 from checkers.common import check_booking_form_response
@@ -9,11 +10,11 @@ from checkers.common import check_booking_json_response
 from checkers.common import check_booking_xml_response
 
 
+@allure.step('Validate the booking returned by a JSON update response')
 def check_update_booking_json_response(
     response: Response, expected_payload: dict[str, Any], *, schema_example: dict[str, Any] | None = None
 ) -> None:
-    """Validate the booking returned by a JSON update response.
-
+    """
     Args:
         response: UpdateBooking response to validate.
         expected_payload: Expected replacement booking values.
@@ -26,9 +27,9 @@ def check_update_booking_json_response(
     check_booking_json_response(response, expected_payload, schema_example=schema_example)
 
 
+@allure.step('Validate the booking returned by an XML update response')
 def check_update_booking_xml_response(response: Response, expected_payload: dict[str, Any]) -> None:
-    """Validate the booking returned by an XML update response.
-
+    """
     Args:
         response: UpdateBooking response to validate.
         expected_payload: Expected replacement booking values.
@@ -40,9 +41,9 @@ def check_update_booking_xml_response(response: Response, expected_payload: dict
     check_booking_xml_response(response, expected_payload)
 
 
+@allure.step('Validate the URL-encoded booking returned by UpdateBooking')
 def check_update_booking_form_response(response: Response, expected_payload: dict[str, Any]) -> None:
-    """Validate the URL-encoded booking returned by UpdateBooking.
-
+    """
     Args:
         response: UpdateBooking response to validate.
         expected_payload: Expected replacement booking values.

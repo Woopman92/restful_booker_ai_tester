@@ -1,11 +1,13 @@
 """Presence checks specific to GetBookings filtering and listing scenarios."""
 
+import allure
 from requests import Response
 
 from checkers.common import booking_ids
 from checkers.errors import ResponseValuesMismatch
 
 
+@allure.step('Validate the booking list and compare its IDs with the expected sets')
 def check_get_bookings_response(
     response: Response,
     *,
@@ -13,8 +15,7 @@ def check_get_bookings_response(
     present_ids: set[int] | None = None,
     absent_ids: set[int] | None = None,
 ) -> None:
-    """Validate the booking list and compare its IDs with the expected sets.
-
+    """
     Args:
         response: GetBookings response to validate.
         exact_ids: Complete expected set, including an empty set for an empty list.

@@ -8,6 +8,7 @@ from typing import Any
 from urllib.parse import parse_qs
 from xml.etree import ElementTree
 
+import allure
 from requests import Response
 
 from checkers.errors import CleanupError
@@ -43,9 +44,9 @@ def cleanup_bookings(api: ApiClient, owned_ids: Iterable[int]) -> None:
         raise CleanupError('Cleanup failed: ' + '; '.join(errors))
 
 
+@allure.step('Check the content type and standard HTTP phrase of a plain-text error')
 def check_plain_text_error(response: Response) -> None:
-    """Check the content type and standard HTTP phrase of a plain-text error.
-
+    """
     Args:
         response: Service response to validate.
 
@@ -74,9 +75,9 @@ def json_body(response: Response) -> Any:
     return response.json()
 
 
+@allure.step('Check a JSON Number without treating Boolean as numeric')
 def check_number(value: Any) -> None:
-    """Check a JSON Number without treating Boolean as numeric.
-
+    """
     Args:
         value: Decoded JSON field to validate.
 
@@ -112,6 +113,7 @@ def booking_ids(response: Response) -> set[int]:
     return set(ids)
 
 
+@allure.step('Retrieve an owned booking and validate its full schema and expected values')
 def check_booking(
     api: ApiClient,
     booking_id: int,
@@ -119,8 +121,7 @@ def check_booking(
     *,
     schema_example: dict[str, Any] | None = None
 ) -> None:
-    """Retrieve an owned booking and validate its full schema and expected values.
-
+    """
     Args:
         api: Client used for the independent retrieval.
         booking_id: ID of the test-owned booking.
@@ -136,11 +137,11 @@ def check_booking(
     check_booking_json_response(response, expected_payload, schema_example=schema_example)
 
 
+@allure.step('Validate the JSON booking schema and compare all expected values')
 def check_booking_json_response(
     response: Response, expected_payload: dict[str, Any], *, schema_example: dict[str, Any] | None = None
 ) -> None:
-    """Validate the JSON booking schema and compare all expected values.
-
+    """
     Args:
         response: JSON booking response from a read or write operation.
         expected_payload: Complete expected booking data.
@@ -155,9 +156,9 @@ def check_booking_json_response(
     check_booking_values(body, expected_payload)
 
 
+@allure.step('Validate required fields, JSON types and calendar dates of a booking object')
 def check_booking_schema(body: Any, *, schema_example: dict[str, Any] | None = None) -> None:
-    """Validate required fields, JSON types and calendar dates of a booking object.
-
+    """
     Args:
         body: Decoded booking object to validate.
         schema_example: Optional example defining the exact observed keys and JSON types.
@@ -173,9 +174,9 @@ def check_booking_schema(body: Any, *, schema_example: dict[str, Any] | None = N
     check_calendar_dates(body)
 
 
+@allure.step('Validate the calendar values of structurally valid date strings')
 def check_calendar_dates(body: dict[str, Any]) -> None:
-    """Validate the calendar values of structurally valid date strings.
-
+    """
     Args:
         body: Booking with string checkin and checkout fields.
 
@@ -188,9 +189,9 @@ def check_calendar_dates(body: dict[str, Any]) -> None:
         assert date.fromisoformat(value).isoformat() == value
 
 
+@allure.step('Validate required booking fields and types independently of calendar values')
 def check_booking_field_types(body: Any) -> None:
-    """Validate required booking fields and types independently of calendar values.
-
+    """
     Args:
         body: Decoded booking object to validate.
 
@@ -210,9 +211,9 @@ def check_booking_field_types(body: Any) -> None:
         assert isinstance(value, str)
 
 
+@allure.step('Compare contract values using JSON Number semantics after structural checks')
 def check_booking_values(actual: dict[str, Any], expected: dict[str, Any]) -> None:
-    """Compare contract values using JSON Number semantics after structural checks.
-
+    """
     Args:
         actual: Decoded complete booking data.
         expected: Expected booking values, allowing numerically equal int and float.
@@ -226,9 +227,9 @@ def check_booking_values(actual: dict[str, Any], expected: dict[str, Any]) -> No
         raise ResponseValuesMismatch(str(error)) from error
 
 
+@allure.step('Check exact JSON types and nested structure using an example as the schema')
 def check_example_schema(actual: Any, example: Any, path: str = 'booking') -> None:
-    """Check exact JSON types and nested structure using an example as the schema.
-
+    """
     Args:
         actual: Decoded response data.
         example: Expected shape, including object keys and positional list items.
@@ -268,9 +269,9 @@ def _booking_text_fields(payload: dict[str, Any]) -> dict[str, str]:
     }
 
 
+@allure.step('Validate the XML root, required elements and expected field values')
 def check_booking_xml_response(response: Response, expected_payload: dict[str, Any]) -> None:
-    """Validate the XML root, required elements and expected field values.
-
+    """
     Args:
         response: Booking response with an XML body.
         expected_payload: Complete original booking data.
@@ -285,9 +286,9 @@ def check_booking_xml_response(response: Response, expected_payload: dict[str, A
     check_xml_booking_data(root, expected_payload)
 
 
+@allure.step('Validate a booking XML element and compare required text fields')
 def check_xml_booking_data(root: ElementTree.Element, expected_payload: dict[str, Any]) -> None:
-    """Validate a booking XML element and compare required text fields.
-
+    """
     Args:
         root: Parsed booking element.
         expected_payload: Complete booking fields expected in the XML.
@@ -306,9 +307,9 @@ def check_xml_booking_data(root: ElementTree.Element, expected_payload: dict[str
     assert actual == expected
 
 
+@allure.step('Check the URL-encoded update representation shown in the documentation')
 def check_booking_form_response(response: Response, expected_payload: dict[str, Any]) -> None:
-    """Check the URL-encoded update representation shown in the documentation.
-
+    """
     Args:
         response: Update response requested as form-urlencoded.
         expected_payload: Expected booking fields.
@@ -322,9 +323,9 @@ def check_booking_form_response(response: Response, expected_payload: dict[str, 
     check_form_booking_fields(fields, expected_payload)
 
 
+@allure.step('Validate field cardinality before comparing form values')
 def check_form_booking_fields(fields: dict[str, list[str]], expected_payload: dict[str, Any], prefix: str = '') -> None:
-    """Validate field cardinality before comparing form values.
-
+    """
     Args:
         fields: Parsed URL-encoded fields.
         expected_payload: Booking values before form encoding.

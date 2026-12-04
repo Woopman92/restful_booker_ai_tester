@@ -70,10 +70,11 @@ Python or Poetry to be installed on the host.
 
 - Follow the configuration in `setup.cfg`: isort for imports, yapf for formatting,
   and flake8 for linting, with a maximum line length of 120 characters.
-- Add type annotations and clear docstrings to functions. Use Google-style
+- Add type annotations to functions. Use Google-style
   docstrings for helpers, fixtures and methods, including applicable `Args`,
-  `Returns` or `Yields`, and `Raises` sections. Test docstrings briefly describe
-  the behavior being checked. Write docstrings and code comments in English.
+  `Returns` or `Yields`, and `Raises` sections. For `check_` functions, put the
+  summary in `@allure.step` and keep the sections in the docstring. Use `allure.story` for the scenario, `allure.feature` for
+  the test class, and `allure.epic` for the endpoint and positive or negative group. Write docstrings and code comments in English.
 - Use snake_case endpoint directory names derived from documentation anchors.
   Name test files `test_<endpoint>_positive.py` or `test_<endpoint>_negative.py`.
 - Group related tests into classes and apply the `positive` or `negative` marker.
@@ -198,6 +199,24 @@ make format-local
 container runs. You do not need to activate the virtual environment manually.
 Use `make help` to list all available targets.
 
+### Allure reports
+
+Run either command from the project root. Both accept the same `PYTEST_ARGS`
+as the regular test commands.
+
+```sh
+make test-allure-local                 # Local pytest and Allure results archive
+make test-allure PYTEST_ARGS="-m positive"  # Docker, positive scenarios only
+```
+
+Each run refreshes `allure_reports/results/` and packages its contents, including
+attachments, into `allure_reports/results.zip`. If a test fails, the archive is
+still created and the Make target reports the failure.
+
+To visualize the run, open [Allure PWA](https://pwa.allurereport.org/), click
+**Choose archive**, and select `allure_reports/results.zip`. The viewer processes
+the archive locally in your browser.
+
 ## 7. Automatic PRs
 
 The `.github/workflows/auto-pr.yml` workflow opens a pull request into `main` on
@@ -231,7 +250,7 @@ The `.github/workflows/tests.yml` workflow runs on every branch push except
 `main`, including the first push and subsequent updates. The `Lint` job runs
 `make lint` to check import order with isort, formatting with yapf, and lint
 rules with flake8. Once lint finishes, the `API tests` job runs the complete
-pytest suite with `make test`, even if lint failed. Cancelling the workflow
+pytest suite with `make test-allure`, even if lint failed. Cancelling the workflow
 also cancels pending tests. Each job checks out the pushed commit on its own
 Ubuntu runner with read-only repository permissions and a 30-minute timeout.
 
@@ -242,6 +261,10 @@ Test failures, setup or cleanup errors, and an unsuccessful session Ping check
 fail the job; documented expected failures (`xfail`) remain allowed.
 
 View results and pytest output on the **Actions** tab or in the PR checks.
+Both branch and main runs publish `results.zip` when the archive exists and the run
+has not been canceled, including after test failures. Download it from **Actions →
+workflow run → Summary → Artifacts** and open it in [Allure PWA](https://pwa.allurereport.org/).
+
 After the first branch run, require both `Lint` and `API tests` as status
 checks in the ruleset for `main` so that either failure blocks merging.
 
@@ -252,7 +275,7 @@ succeeds for the PR's latest commit.
 
 ## 9. Revert Proposals
 
-The `Main API tests` workflow runs `make test` after every push to `main`.
+The `Main API tests` workflow runs `make test-allure` after every push to `main`.
 On failure, including a build or service availability failure, a separate job
 creates a branch named `revert/failed-main-<commit SHA>` and opens a PR into
 `main`. Review the failed run before deciding whether to apply the revert.

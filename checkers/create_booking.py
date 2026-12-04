@@ -3,6 +3,7 @@
 from typing import Any
 from xml.etree import ElementTree
 
+import allure
 from requests import Response
 
 from checkers.common import check_booking_schema
@@ -13,9 +14,9 @@ from checkers.common import form_response_fields
 from checkers.common import json_body
 
 
+@allure.step('Validate the JSON creation response, including the nested booking schema')
 def check_create_booking_schema(response: Response, *, schema_example: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Validate the JSON creation response, including the nested booking schema.
-
+    """
     Args:
         response: Booking creation response.
         schema_example: Optional example defining the nested booking schema.
@@ -35,11 +36,11 @@ def check_create_booking_schema(response: Response, *, schema_example: dict[str,
     return body
 
 
+@allure.step('Validate the documented creation schema and expected booking values')
 def check_create_booking_json_response(
     response: Response, expected_payload: dict[str, Any], *, schema_example: dict[str, Any] | None = None
 ) -> int:
-    """Validate the documented creation schema and expected booking values.
-
+    """
     Args:
         response: JSON creation response.
         expected_payload: Expected booking values.
@@ -57,9 +58,9 @@ def check_create_booking_json_response(
     return body['bookingid']
 
 
+@allure.step('Validate the documented XML creation envelope and nested booking values')
 def check_create_booking_xml_response(response: Response, expected_payload: dict[str, Any]) -> int:
-    """Validate the documented XML creation envelope and nested booking values.
-
+    """
     Args:
         response: XML creation response.
         expected_payload: Expected original booking payload.
@@ -84,9 +85,9 @@ def check_create_booking_xml_response(response: Response, expected_payload: dict
     return booking_id
 
 
+@allure.step('Check the URL-encoded creation response shown in the documentation example')
 def check_create_booking_form_response(response: Response, expected_payload: dict[str, Any]) -> None:
-    """Check the URL-encoded creation response shown in the documentation example.
-
+    """
     Args:
         response: Creation response requested as form-urlencoded.
         expected_payload: Expected booking fields.

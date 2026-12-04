@@ -33,4 +33,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run all API tests
-        run: make test
+        run: make test-allure
+
+      - name: Upload Allure results
+        if: ${{ !cancelled() && hashFiles('allure_reports/results.zip') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: allure_reports/results.zip
+          archive: false
