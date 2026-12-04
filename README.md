@@ -72,7 +72,8 @@ Python or Poetry to be installed on the host.
   and flake8 for linting, with a maximum line length of 120 characters.
 - Add type annotations to functions. Use Google-style
   docstrings for helpers, fixtures and methods, including applicable `Args`,
-  `Returns` or `Yields`, and `Raises` sections. Use `allure.story` for the scenario, `allure.feature` for
+  `Returns` or `Yields`, and `Raises` sections. For `check_` functions, put the
+  summary in `@allure.step` and keep the sections in the docstring. Use `allure.story` for the scenario, `allure.feature` for
   the test class, and `allure.epic` for the endpoint and positive or negative group. Write docstrings and code comments in English.
 - Use snake_case endpoint directory names derived from documentation anchors.
   Name test files `test_<endpoint>_positive.py` or `test_<endpoint>_negative.py`.

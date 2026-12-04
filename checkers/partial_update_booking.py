@@ -2,6 +2,7 @@
 
 from typing import Any
 
+import allure
 from requests import Response
 
 from checkers.common import check_booking_field_types
@@ -12,9 +13,9 @@ from checkers.errors import ResponseValuesMismatch
 from tests.client import ApiClient
 
 
+@allure.step('Check all fields, including values that should remain unchanged after PATCH')
 def check_partial_update_booking_json_response(response: Response, expected_payload: dict[str, Any]) -> None:
-    """Check all fields, including values that should remain unchanged after PATCH.
-
+    """
     Args:
         response: JSON response to the partial update.
         expected_payload: Full expected booking state.
@@ -34,9 +35,9 @@ def check_partial_update_booking_json_response(response: Response, expected_payl
     check_booking_values(booking, expected_payload)
 
 
+@allure.step('Record a successful HTTP status carrying an unstructured serialization error')
 def check_serialization_error(response: Response, expected_message: str) -> None:
-    """Record a successful HTTP status carrying an unstructured serialization error.
-
+    """
     Args:
         response: PATCH or GET response for a record with null bookingdates.
         expected_message: Observed serialization error text.
@@ -48,9 +49,9 @@ def check_serialization_error(response: Response, expected_message: str) -> None
     assert response.text == expected_message
 
 
+@allure.step('Verify that the owned record remains unreadable after a malformed date update')
 def check_unreadable_booking(api: ApiClient, booking_id: int, expected_message: str) -> None:
-    """Verify that the owned record remains unreadable after a malformed date update.
-
+    """
     Args:
         api: Client used for the independent retrieval.
         booking_id: ID of the test-owned booking.

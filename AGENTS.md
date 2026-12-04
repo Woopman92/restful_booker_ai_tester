@@ -43,7 +43,7 @@
 5. Create commits only after the user's approval.
 6. Use flake8 for linting, isort for import sorting, and yapf for code formatting, following their configuration in setup.cfg.
 7. Run formatting and lint checks before every commit.
-8. Give non-test functions and methods clear Google-style docstrings with a short description and applicable Args, Returns or Yields, and Raises sections. Describe each test with `allure.story` and each test class with `allure.feature` in place of docstrings. Set a module-level `allure.epic` identifying the endpoint and whether the scenarios are positive or negative.
+8. Give non-test functions and methods clear Google-style docstrings with a short description and applicable Args, Returns or Yields, and Raises sections. For functions with the `check_` prefix, put the summary in `@allure.step` without a trailing period and keep the applicable sections in the docstring. Describe each test with `allure.story` and each test class with `allure.feature` in place of docstrings. Set a module-level `allure.epic` identifying the endpoint and whether the scenarios are positive or negative.
 9. Write docstrings and code comments in English.
 10. Add type annotations to functions.
 11. Use assert statements with pytest assertion rewriting.
