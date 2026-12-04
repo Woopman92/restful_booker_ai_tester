@@ -249,7 +249,7 @@ The `.github/workflows/tests.yml` workflow runs on every branch push except
 `main`, including the first push and subsequent updates. The `Lint` job runs
 `make lint` to check import order with isort, formatting with yapf, and lint
 rules with flake8. Once lint finishes, the `API tests` job runs the complete
-pytest suite with `make test`, even if lint failed. Cancelling the workflow
+pytest suite with `make test-allure`, even if lint failed. Cancelling the workflow
 also cancels pending tests. Each job checks out the pushed commit on its own
 Ubuntu runner with read-only repository permissions and a 30-minute timeout.
 
@@ -260,6 +260,10 @@ Test failures, setup or cleanup errors, and an unsuccessful session Ping check
 fail the job; documented expected failures (`xfail`) remain allowed.
 
 View results and pytest output on the **Actions** tab or in the PR checks.
+Both branch and main runs publish `results.zip` when the archive exists and the run
+has not been canceled, including after test failures. Download it from **Actions →
+workflow run → Summary → Artifacts** and open it in [Allure PWA](https://pwa.allurereport.org/).
+
 After the first branch run, require both `Lint` and `API tests` as status
 checks in the ruleset for `main` so that either failure blocks merging.
 
@@ -270,7 +274,7 @@ succeeds for the PR's latest commit.
 
 ## 9. Revert Proposals
 
-The `Main API tests` workflow runs `make test` after every push to `main`.
+The `Main API tests` workflow runs `make test-allure` after every push to `main`.
 On failure, including a build or service availability failure, a separate job
 creates a branch named `revert/failed-main-<commit SHA>` and opens a PR into
 `main`. Review the failed run before deciding whether to apply the revert.
