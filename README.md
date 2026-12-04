@@ -70,10 +70,10 @@ Python or Poetry to be installed on the host.
 
 - Follow the configuration in `setup.cfg`: isort for imports, yapf for formatting,
   and flake8 for linting, with a maximum line length of 120 characters.
-- Add type annotations and clear docstrings to functions. Use Google-style
+- Add type annotations to functions. Use Google-style
   docstrings for helpers, fixtures and methods, including applicable `Args`,
-  `Returns` or `Yields`, and `Raises` sections. Test docstrings briefly describe
-  the behavior being checked. Write docstrings and code comments in English.
+  `Returns` or `Yields`, and `Raises` sections. Use `allure.story` for the scenario, `allure.feature` for
+  the test class, and `allure.epic` for the endpoint and positive or negative group. Write docstrings and code comments in English.
 - Use snake_case endpoint directory names derived from documentation anchors.
   Name test files `test_<endpoint>_positive.py` or `test_<endpoint>_negative.py`.
 - Group related tests into classes and apply the `positive` or `negative` marker.
@@ -197,6 +197,24 @@ make format-local
 `PYTEST_ARGS`, `BOOKER_BASE_URL`, and `BOOKER_TIMEOUT` work the same way as for
 container runs. You do not need to activate the virtual environment manually.
 Use `make help` to list all available targets.
+
+### Allure reports
+
+Run either command from the project root. Both accept the same `PYTEST_ARGS`
+as the regular test commands.
+
+```sh
+make test-allure-local                 # Local pytest and Allure results archive
+make test-allure PYTEST_ARGS="-m positive"  # Docker, positive scenarios only
+```
+
+Each run refreshes `allure_reports/results/` and packages its contents, including
+attachments, into `allure_reports/results.zip`. If a test fails, the archive is
+still created and the Make target reports the failure.
+
+To visualize the run, open [Allure PWA](https://pwa.allurereport.org/), click
+**Choose archive**, and select `allure_reports/results.zip`. The viewer processes
+the archive locally in your browser.
 
 ## 7. Automatic PRs
 
