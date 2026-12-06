@@ -1,5 +1,6 @@
 """Documented token creation contract and token usability."""
 
+import allure
 import pytest
 
 from checkers.create_token import check_created_token
@@ -8,23 +9,23 @@ from checkers.update_booking import check_update_booking_json_response
 from helpers.models import Booking
 from tests.client import ApiClient
 
-pytestmark = pytest.mark.positive
+pytestmark = [allure.epic('CreateToken - positive'), pytest.mark.positive]
 
 
+@allure.feature('Validate successful creation with configured credentials')
 class TestCreateTokenContract:
-    """Validate successful creation with configured credentials."""
 
+    @allure.story('Return HTTP 200 and a string token for valid credentials')
     def test_create_token(self, api: ApiClient, credentials: dict[str, str]) -> None:
-        """Return HTTP 200 and a string token for valid credentials."""
         response = api.create_token(payload=credentials)
         check_created_token(response)
 
 
+@allure.feature('Verify that an issued token authorizes an operation on test-owned data')
 class TestTokenUsage:
-    """Verify that an issued token authorizes an operation on test-owned data."""
 
+    @allure.story('Update a booking with the token and confirm the change through an independent read')
     def test_token_authorizes_update(self, api: ApiClient, credentials: dict[str, str], booking: Booking) -> None:
-        """Update a booking with the token and confirm the change through an independent read."""
         response = api.create_token(payload=credentials)
         token = check_created_token(response)
         updated_payload = {**booking.payload, 'firstname': booking.payload['firstname'] + 'Updated'}
@@ -35,14 +36,14 @@ class TestTokenUsage:
         check_get_bookings_response(response, exact_ids={booking.booking_id})
 
 
+@allure.feature('Record current token uniqueness and validity after a second issuance')
 @pytest.mark.current_behavior
 class TestTokenReissuance:
-    """Record current token uniqueness and validity after a second issuance."""
 
+    @allure.story('Issue a distinct second token and verify that both tokens still authorize updates')
     def test_current_behavior_after_token_reissuance(
         self, api: ApiClient, credentials: dict[str, str], token: str, booking: Booking
     ) -> None:
-        """Issue a distinct second token and verify that both tokens still authorize updates."""
         # The expected uniqueness and revocation behavior is unspecified in the documentation.
         # This test records current behavior: tokens differ and both remain usable after reissuance.
         response = api.create_token(payload=credentials)

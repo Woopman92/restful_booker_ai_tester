@@ -11,12 +11,19 @@ PYTHON_SOURCES := constants.py tests checkers helpers
 CONTAINER := $(DOCKER) run --rm --init
 LOCAL_RUN := VIRTUAL_ENV="$(CURDIR)/.venv" $(POETRY) run
 
-.PHONY: help build test lint format test-local lint-local format-local
+ALLURE_MOUNT := --user "$(shell id -u):$(shell id -g)" \
+	--mount 'type=bind,source=$(CURDIR)/allure_reports,target=/app/allure_reports'
+DOCKER_TEST_RUN := $(CONTAINER) --env BOOKER_BASE_URL="$(BOOKER_BASE_URL)" --env BOOKER_TIMEOUT="$(BOOKER_TIMEOUT)"
+LOCAL_TEST_RUN = BOOKER_BASE_URL="$(BOOKER_BASE_URL)" BOOKER_TIMEOUT="$(BOOKER_TIMEOUT)" $(LOCAL_RUN)
+
+.PHONY: test-allure test-allure-local help build test lint format test-local lint-local format-local report-dir
 
 help:
 	@printf '%s\n' \
 		'make build   Build the test image' \
 		'make test    Build the image and run pytest (PYTEST_ARGS="..." for options)' \
+		'make test-allure        Run container tests and archive Allure results' \
+		'make test-allure-local  Run local tests and archive Allure results' \
 		'make lint    Build the image and check imports, formatting and flake8' \
 		'make format  Build the image and format the source files on the host' \
 		'make test-local    Run pytest in the local .venv using Poetry' \
@@ -26,11 +33,25 @@ help:
 build:
 	$(DOCKER) build --tag "$(IMAGE)" .
 
+# Pass pytest arguments through "$@" so selectors keep their original quoting.
+ALLURE_PYTEST = sh -c 'status=0; \
+	pytest "$$@" --alluredir=allure_reports/results --clean-alluredir || status=$$?; \
+	cd allure_reports/results && python -m zipfile -c ../results.zip . && exit $$status' sh
+
 test: build
-	$(CONTAINER) \
-		--env BOOKER_BASE_URL="$(BOOKER_BASE_URL)" \
-		--env BOOKER_TIMEOUT="$(BOOKER_TIMEOUT)" \
-		"$(IMAGE)" pytest $(PYTEST_ARGS)
+	$(DOCKER_TEST_RUN) "$(IMAGE)" pytest $(PYTEST_ARGS)
+
+test-local:
+	$(LOCAL_TEST_RUN) pytest $(PYTEST_ARGS)
+
+report-dir:
+	mkdir -p allure_reports/results
+
+test-allure: build report-dir
+	$(DOCKER_TEST_RUN) $(ALLURE_MOUNT) "$(IMAGE)" $(ALLURE_PYTEST) -o cache_dir=/tmp/pytest-cache $(PYTEST_ARGS)
+
+test-allure-local: report-dir
+	$(LOCAL_TEST_RUN) $(ALLURE_PYTEST) $(PYTEST_ARGS)
 
 lint: build
 	$(CONTAINER) "$(IMAGE)" sh -c \
@@ -40,10 +61,6 @@ format: build
 	$(CONTAINER) --user "$(shell id -u):$(shell id -g)" \
 		--mount 'type=bind,source=$(CURDIR),target=/app' \
 		"$(IMAGE)" sh -c 'isort $(PYTHON_SOURCES) && yapf --in-place --recursive $(PYTHON_SOURCES)'
-
-test-local:
-	BOOKER_BASE_URL="$(BOOKER_BASE_URL)" BOOKER_TIMEOUT="$(BOOKER_TIMEOUT)" \
-		$(LOCAL_RUN) pytest $(PYTEST_ARGS)
 
 lint-local:
 	$(LOCAL_RUN) isort --check-only $(PYTHON_SOURCES)

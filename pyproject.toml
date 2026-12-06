@@ -9,6 +9,7 @@ package-mode = false
 python = "^3.11"
 requests = "2.32.3"
 pytest = "8.3.5"
+allure-pytest = "^2.16.2"
 
 [tool.poetry.group.dev.dependencies]
 flake8 = "7.3.0"

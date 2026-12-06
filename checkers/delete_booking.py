@@ -1,14 +1,15 @@
 """Deletion response and resulting booking state checks."""
 
+import allure
 from requests import Response
 
 from checkers.common import check_plain_text_error
 from tests.client import ApiClient
 
 
+@allure.step('Check the observed plain-text representation')
 def check_delete_booking_response(response: Response) -> None:
-    """Check the observed plain-text representation.
-
+    """
     Args:
         response: Successful DELETE response.
 
@@ -20,9 +21,9 @@ def check_delete_booking_response(response: Response) -> None:
     assert response.text == 'Created'
 
 
+@allure.step('Read the owned ID and verify that the record is absent')
 def check_deleted_booking(api: ApiClient, booking_id: int) -> None:
-    """Read the owned ID and verify that the record is absent.
-
+    """
     Args:
         api: Client used for the independent read.
         booking_id: ID of the test-owned deleted booking.

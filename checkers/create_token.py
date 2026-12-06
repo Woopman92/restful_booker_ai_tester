@@ -1,13 +1,14 @@
 """Authentication response checks without exposing credentials or issued tokens."""
 
+import allure
 from requests import Response
 
 from checkers.common import json_body
 
 
+@allure.step('Validate the documented success response and return its token')
 def check_created_token(response: Response) -> str:
-    """Validate the documented success response and return its token.
-
+    """
     Args:
         response: Token creation response.
 
@@ -25,9 +26,9 @@ def check_created_token(response: Response) -> str:
     return body['token']
 
 
+@allure.step('Check the observed JSON authentication failure without printing its body')
 def check_bad_credentials(response: Response) -> None:
-    """Check the observed JSON authentication failure without printing its body.
-
+    """
     Args:
         response: Authentication failure response.
 
