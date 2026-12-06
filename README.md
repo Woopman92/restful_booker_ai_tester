@@ -132,10 +132,11 @@ Start Docker Engine or Docker Desktop, then run:
 make build   # Build the image
 make test    # Run all tests
 make lint    # Check isort, yapf and flake8
+make vulture # Scan for potentially unused code
 make format  # Apply isort and yapf to the host sources
 ```
 
-The `test`, `lint`, and `format` targets first build the image using Docker's build
+The `test`, `lint`, `vulture`, and `format` targets first build the image using Docker's build
 cache. Poetry installs dependencies from `poetry.lock`, including the `dev` group.
 Changes to source files alone reuse the dependency installation layer.
 
@@ -192,12 +193,18 @@ The local commands use Poetry with the project's `.venv` selected explicitly:
 make test-local
 make test-local PYTEST_ARGS="tests/delete_booking -q"
 make lint-local
+make vulture-local
 make format-local
 ```
 
 `PYTEST_ARGS`, `BOOKER_BASE_URL`, and `BOOKER_TIMEOUT` work the same way as for
 container runs. You do not need to activate the virtual environment manually.
 Use `make help` to list all available targets.
+
+Run `make vulture` (Docker) or `make vulture-local` (Poetry) for a separate
+static check of `constants.py`, `tests/` (including fixtures), `checkers/`, and
+`helpers/`. The command exits with an error when Vulture reports candidates.
+Review each finding before removing code, especially fixtures invoked by pytest.
 
 ### Allure reports
 
