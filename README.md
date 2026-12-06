@@ -133,10 +133,11 @@ make build   # Build the image
 make test    # Run all tests
 make lint    # Check isort, yapf and flake8
 make vulture # Scan for potentially unused code
+make deadfixtures # Check for unused pytest fixtures
 make format  # Apply isort and yapf to the host sources
 ```
 
-The `test`, `lint`, `vulture`, and `format` targets first build the image using Docker's build
+The `test`, `lint`, `vulture`, `deadfixtures`, and `format` targets first build the image using Docker's build
 cache. Poetry installs dependencies from `poetry.lock`, including the `dev` group.
 Changes to source files alone reuse the dependency installation layer.
 
@@ -194,6 +195,7 @@ make test-local
 make test-local PYTEST_ARGS="tests/delete_booking -q"
 make lint-local
 make vulture-local
+make deadfixtures-local
 make format-local
 ```
 
@@ -205,6 +207,9 @@ Run `make vulture` (Docker) or `make vulture-local` (Poetry) for a separate
 static check of `constants.py`, `tests/` (including fixtures), `checkers/`, and
 `helpers/`. The command exits with an error when Vulture reports candidates.
 Review each finding before removing code, especially fixtures invoked by pytest.
+
+Run `make deadfixtures` (Docker) or `make deadfixtures-local` (Poetry) to list
+unused pytest fixtures. Both commands collect the full suite without running the API tests.
 
 ### Allure reports
 
@@ -258,7 +263,9 @@ The `.github/workflows/tests.yml` workflow runs on every branch push except
 `make lint` to check import order with isort, formatting with yapf, and lint
 rules with flake8. In parallel, the `Vulture` job runs `make vulture` to check
 for unused Python code. Once lint finishes, the `API tests` job runs the complete
-pytest suite with `make test-allure`, even if lint failed. Cancelling the workflow
+pytest suite with `make test-allure`, even if lint failed. After `API tests` succeeds,
+the `Dead fixtures` job runs `make deadfixtures` to check for unused pytest fixtures.
+Cancelling the workflow
 also cancels pending tests. Each job checks out the pushed commit on its own
 Ubuntu runner with read-only repository permissions and a 30-minute timeout.
 
