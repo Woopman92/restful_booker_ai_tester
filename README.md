@@ -256,7 +256,8 @@ first run fails, fix the cause and rerun the failed job from **Actions**.
 The `.github/workflows/tests.yml` workflow runs on every branch push except
 `main`, including the first push and subsequent updates. The `Lint` job runs
 `make lint` to check import order with isort, formatting with yapf, and lint
-rules with flake8. Once lint finishes, the `API tests` job runs the complete
+rules with flake8. In parallel, the `Vulture` job runs `make vulture` to check
+for unused Python code. Once lint finishes, the `API tests` job runs the complete
 pytest suite with `make test-allure`, even if lint failed. Cancelling the workflow
 also cancels pending tests. Each job checks out the pushed commit on its own
 Ubuntu runner with read-only repository permissions and a 30-minute timeout.
