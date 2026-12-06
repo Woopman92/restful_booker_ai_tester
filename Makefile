@@ -16,7 +16,7 @@ ALLURE_MOUNT := --user "$(shell id -u):$(shell id -g)" \
 DOCKER_TEST_RUN := $(CONTAINER) --env BOOKER_BASE_URL="$(BOOKER_BASE_URL)" --env BOOKER_TIMEOUT="$(BOOKER_TIMEOUT)"
 LOCAL_TEST_RUN = BOOKER_BASE_URL="$(BOOKER_BASE_URL)" BOOKER_TIMEOUT="$(BOOKER_TIMEOUT)" $(LOCAL_RUN)
 
-.PHONY: test-allure test-allure-local help build test lint format test-local lint-local format-local report-dir
+.PHONY: test-allure test-allure-local help build test lint format test-local lint-local format-local report-dir vulture vulture-local
 
 help:
 	@printf '%s\n' \
@@ -25,6 +25,8 @@ help:
 		'make test-allure        Run container tests and archive Allure results' \
 		'make test-allure-local  Run local tests and archive Allure results' \
 		'make lint    Build the image and check imports, formatting and flake8' \
+		'make vulture       Scan project sources for unused code in Docker' \
+		'make vulture-local Scan project sources for unused code in the local .venv' \
 		'make format  Build the image and format the source files on the host' \
 		'make test-local    Run pytest in the local .venv using Poetry' \
 		'make lint-local    Check imports, formatting and flake8 in the local .venv' \
@@ -56,6 +58,12 @@ test-allure-local: report-dir
 lint: build
 	$(CONTAINER) "$(IMAGE)" sh -c \
 		'isort --check-only $(PYTHON_SOURCES) && yapf --diff --recursive $(PYTHON_SOURCES) && flake8 $(PYTHON_SOURCES)'
+
+vulture: build
+	$(CONTAINER) "$(IMAGE)" vulture $(PYTHON_SOURCES)
+
+vulture-local:
+	$(LOCAL_RUN) vulture $(PYTHON_SOURCES)
 
 format: build
 	$(CONTAINER) --user "$(shell id -u):$(shell id -g)" \
